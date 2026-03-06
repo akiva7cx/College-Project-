@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EnDecrypt Online - Complete Encryption Suite</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+
+    <div class="container">
+        <header>
+            <h1>EnDecrypt Online</h1>
+            <p class="subtitle">Complete Encryption Suite</p>
+            <div class="privacy-badge">🔒 All tools run entirely in your browser</div>
+        </header>
+
+        <!-- Navigation Menu -->
+        <div class="nav-menu">
+            <button class="nav-btn active" onclick="showTool('encrypt')" data-tool="encrypt">
+                <span>🔒 Encrypt Tool</span>
+            </button>
+            <button class="nav-btn" onclick="showTool('decrypt')" data-tool="decrypt">
+                <span>🔓 Decrypt Tool</span>
+            </button>
+            <button class="nav-btn" onclick="showTool('password')" data-tool="password">
+                <span>🔑 Password Generator</span>
+            </button>
+            <button class="nav-btn" onclick="showTool('encryptFile')" data-tool="encryptFile">
+                <span>📁 Encrypt File</span>
+            </button>
+            <button class="nav-btn" onclick="showTool('decryptFile')" data-tool="decryptFile">
+                <span>📂 Decrypt File</span>
+            </button>
+        </div>
+
+        <!-- Encrypt Tool -->
+        <div class="tool-container active" id="encrypt-tool">
+            <h2 class="tool-title">Encrypt Online</h2>
+            <p class="tool-description">Encrypt text, strings, JSON, YAML, config files and more!</p>
+
+            <div class="form-section">
+                <label>Encryption type</label>
+                <select id="encrypt-algo" onchange="updateEncryptAlgo()">
+                    <option value="aes-256-cbc">aes-256-cbc</option>
+                    <option value="des3">des3</option>
+                    <option value="base64">base64</option>
+                    <option value="caesar">caesar</option>
+                    <option value="rot13">rot13</option>
+                </select>
+            </div>
+
+            <div class="two-column">
+                <div class="form-section">
+                    <label>Enter text to encrypt here</label>
+                    <textarea id="encrypt-input" placeholder="Enter text to encrypt here"></textarea>
+                </div>
+                <div class="form-section">
+                    <label>Encrypted value will appear here</label>
+                    <textarea id="encrypt-output" placeholder="Encrypted value will appear here" readonly></textarea>
+                </div>
+            </div>
+
+            <div class="form-section" id="encrypt-passphrase-section">
+                <label>Passphrase</label>
+                <input type="password" id="encrypt-passphrase" placeholder="Passphrase">
+                <div class="passphrase-toggle">
+                    <input type="checkbox" id="encrypt-show-pass" onchange="togglePassphrase('encrypt')">
+                    <label for="encrypt-show-pass" style="margin: 0; font-weight: 400;">Show passphrase</label>
+                </div>
+                <button class="btn btn-outline" style="margin-top: 1rem; width: auto;" onclick="generatePassphrase('encrypt')">Generate passphrase</button>
+            </div>
+
+            <div class="button-group">
+                <button class="btn btn-primary" onclick="performEncryption()">🔒 Encrypt</button>
+                <button class="btn btn-outline" onclick="clearEncrypt()">🗑️ Clear</button>
+            </div>
+
+            <p style="text-align: center; color: var(--text-secondary); font-size: 0.8rem; margin-top: 1rem;">
+                Enter input text and a passphrase to enable encryption.
+            </p>
+        </div>
+
+        <!-- Decrypt Tool -->
+        <div class="tool-container" id="decrypt-tool">
+            <h2 class="tool-title">Decrypt Online</h2>
+            <p class="tool-description">Online Decryption Tool</p>
+
+            <div class="form-section">
+                <label>Decryption type</label>
+                <select id="decrypt-algo" onchange="updateDecryptAlgo()">
+                    <option value="aes-256-cbc">aes-256-cbc</option>
+                    <option value="des3">des3</option>
+                    <option value="base64">base64</option>
+                    <option value="caesar">caesar</option>
+                    <option value="rot13">rot13</option>
+                </select>
+            </div>
+
+            <div class="two-column">
+                <div class="form-section">
+                    <label>Enter text to decrypt here</label>
+                    <textarea id="decrypt-input" placeholder="Enter text to decrypt here"></textarea>
+                </div>
+                <div class="form-section">
+                    <label>Decrypted value will appear here</label>
+                    <textarea id="decrypt-output" placeholder="Decrypted value will appear here" readonly></textarea>
+                </div>
+            </div>
+
+            <div class="form-section" id="decrypt-passphrase-section">
+                <label>Passphrase</label>
+                <input type="password" id="decrypt-passphrase" placeholder="Passphrase">
+                <div class="passphrase-toggle">
+                    <input type="checkbox" id="decrypt-show-pass" onchange="togglePassphrase('decrypt')">
+                    <label for="decrypt-show-pass" style="margin: 0; font-weight: 400;">Show passphrase</label>
+                </div>
+            </div>
+
+            <div class="button-group">
+                <button class="btn btn-secondary" onclick="performDecryption()">🔓 Decrypt</button>
+                <button class="btn btn-outline" onclick="clearDecrypt()">🗑️ Clear</button>
+            </div>
+
+            <p style="text-align: center; color: var(--text-secondary); font-size: 0.8rem; margin-top: 1rem;">
+                Enter the encrypted value and passphrase to enable decryption.
+            </p>
+        </div>
+
+        <!-- Password Generator -->
+        <div class="tool-container" id="password-tool">
+            <h2 class="tool-title">Password Generator</h2>
+            <p class="tool-description">Generate strong passwords locally in your browser</p>
+
+            <div class="form-section">
+                <label>Length</label>
+                <div class="password-options">
+                    <input type="range" id="password-length" min="8" max="64" value="24" oninput="updateLengthDisplay()">
+                    <span class="length-display" id="length-display">24</span>
+                </div>
+            </div>
+
+            <div class="password-options" style="margin-bottom: 1.5rem;">
+                <div class="checkbox-group">
+                    <input type="checkbox" id="include-numbers" checked>
+                    <label for="include-numbers" style="margin: 0; font-weight: 400;">Include Numbers</label>
+                </div>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="include-symbols" checked>
+                    <label for="include-symbols" style="margin: 0; font-weight: 400;">Include Symbols</label>
+                </div>
+            </div>
+
+            <div class="output-box" id="password-output" style="font-size: 1.2rem; text-align: center; min-height: 80px; display: flex; align-items: center; justify-content: center;">
+                Click Generate to create a password
+                <button class="copy-btn" onclick="copyPassword()" id="password-copy-btn" style="display: none;">
+                    📋 Copy
+                </button>
+            </div>
+
+            <div class="button-group">
+                <button class="btn btn-primary" onclick="generatePassword()">⚡ Generate Password</button>
+            </div>
+        </div>
+
+        <!-- Encrypt File -->
+        <div class="tool-container" id="encryptFile-tool">
+            <h2 class="tool-title">Encrypt File</h2>
+            <p class="tool-description">Protect files with client-side encryption</p>
+
+            <div class="alert alert-warning">
+                <strong>Safety note:</strong> Files are encrypted locally in your browser. Keep the password safe because it is required to decrypt the file.
+            </div>
+
+            <div class="form-section">
+                <label>Upload + encrypt</label>
+                <div class="file-upload-zone" id="encrypt-file-zone" onclick="document.getElementById('encrypt-file-input').click()">
+                    <div class="file-icon">📄</div>
+                    <div><strong>Drag and drop any file or click to select</strong></div>
+                    <div class="file-name" id="encrypt-file-name"></div>
+                </div>
+                <input type="file" id="encrypt-file-input" style="display: none;" onchange="handleEncryptFile(this)">
+            </div>
+
+            <div class="form-section">
+                <label>Password</label>
+                <input type="password" id="encrypt-file-password" placeholder="Enter a password">
+                <p style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.5rem;">
+                    Keep this password safe. It is required to decrypt the file.
+                </p>
+            </div>
+
+            <div class="button-group">
+                <button class="btn btn-primary" onclick="encryptFile()" id="encrypt-file-btn" disabled>🔒 Encrypt File</button>
+            </div>
+
+            <p style="text-align: center; color: var(--text-secondary); font-size: 0.8rem; margin-top: 1rem;">
+                Encrypt any file type. The output uses the .encr extension for the Decrypt File tool.
+            </p>
+            <p style="text-align: center; color: var(--text-secondary); font-size: 0.8rem;">
+                Large files may take longer to process. Keep this tab open until the download starts.
+            </p>
+        </div>
+
+        <!-- Decrypt File -->
+        <div class="tool-container" id="decryptFile-tool">
+            <h2 class="tool-title">Decrypt File</h2>
+            <p class="tool-description">Open .encr files created by this site</p>
+
+            <div class="alert alert-warning">
+                <strong>Safety note:</strong> Decryption runs locally in your browser. Use the same password that was used to encrypt the file.
+            </div>
+
+            <div class="form-section">
+                <label>Upload + decrypt</label>
+                <div class="file-upload-zone" id="decrypt-file-zone" onclick="document.getElementById('decrypt-file-input').click()">
+                    <div class="file-icon">🔐</div>
+                    <div><strong>Drag and drop an encrypted file or click to select</strong></div>
+                    <div class="file-name" id="decrypt-file-name"></div>
+                </div>
+                <input type="file" id="decrypt-file-input" accept=".encr" style="display: none;" onchange="handleDecryptFile(this)">
+            </div>
+
+            <div class="form-section">
+                <label>Password</label>
+                <input type="password" id="decrypt-file-password" placeholder="Enter the password">
+                <p style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.5rem;">
+                    Use the same password that was used to encrypt the file.
+                </p>
+            </div>
+
+            <div class="button-group">
+                <button class="btn btn-secondary" onclick="decryptFile()" id="decrypt-file-btn" disabled>🔓 Decrypt File</button>
+            </div>
+
+            <p style="text-align: center; color: var(--text-secondary); font-size: 0.8rem; margin-top: 1rem;">
+                Supports .encr files created by this site (legacy .encrypted is also accepted).
+            </p>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    <script src="script-backend.js"></script>
+</body>
+</html>
